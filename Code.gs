@@ -65,7 +65,7 @@ function handleTelegram_(u) {
 
   if (m.text && /^\/start/.test(m.text)) {
     tg_('sendMessage', { chat_id: m.chat.id, text:
-      "Assalomu alaykum! 🤍\n\n<b>Elbek & Maftuna</b> nikoh to'yi botiga xush kelibsiz.\n\n" +
+      "Assalomu alaykum! 🤍\n\n<b>Elbek &amp; Maftuna</b> nikoh to'yi botiga xush kelibsiz.\n\n" +
       "✍️ Kelin-kuyovga tilagingizni shu yerga yozing — u ismingiz bilan to'y guruhiga va taklifnoma saytiga yetkaziladi.\n" +
       "📷 To'y rasmlari va videolarini ham shu yerga yuborishingiz mumkin." });
     return;
@@ -108,7 +108,7 @@ function findChatId() {
 
 /** Deploy qilingandan keyin bir marta ishga tushiring: bot xabarlarini shu skriptga ulaydi */
 function setWebhook() {
-  const url = ScriptApp.getService().getUrl();
+  const url = 'https://script.google.com/macros/s/AKfycbzez9EnCXkyYKhlsVwvgqoor6r0ZRdhrYz6EigcF_iXYn7vSiUsjFkf6nm07_ADY9_b/exec';
   Logger.log(UrlFetchApp.fetch(api_('setWebhook') + '?drop_pending_updates=true&url=' + encodeURIComponent(url), { muteHttpExceptions: true }).getContentText());
 }
 
@@ -121,7 +121,11 @@ function api_(method) { return 'https://api.telegram.org/bot' + PROPS.getPropert
 function tg_(method, payload) {
   if (!PROPS.getProperty('BOT_TOKEN') || !payload.chat_id) return;
   payload.parse_mode = 'HTML';
-  UrlFetchApp.fetch(api_(method), { method: 'post', muteHttpExceptions: true, payload: payload });
+  payload.chat_id = String(payload.chat_id);
+  if (payload.from_chat_id !== undefined) payload.from_chat_id = String(payload.from_chat_id);
+  if (payload.message_id !== undefined) payload.message_id = String(payload.message_id);
+  const r = UrlFetchApp.fetch(api_(method), { method: 'post', muteHttpExceptions: true, payload: payload });
+  if (r.getResponseCode() !== 200) console.log(method + ' ' + r.getContentText().slice(0, 300));
 }
 function sheet_(name) {
   const ss = SpreadsheetApp.openById('1KuVI51dI8wAkmXNFUsVh90DNpXBKg8EgrSTw-PCHjPk');
@@ -137,3 +141,5 @@ function sheet_(name) {
 function clean_(s, max) { return String(s || '').replace(/\s+/g, ' ').trim().slice(0, max); }
 function esc_(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+
+function whInfo() { Logger.log(UrlFetchApp.fetch(api_('getWebhookInfo'), { muteHttpExceptions: true }).getContentText().replace(/bot\d+:[^/]+/,'bot…')); }
