@@ -311,30 +311,6 @@ textarea{min-height:120px;resize:vertical}
   </div>
 </section>
 
-<!-- ============ TO'YONA ============ -->
-<style>
-#toyona{text-align:center}
-#toyona .t{max-width:36ch;margin:0 auto 30px}
-.bank{max-width:390px;margin:0 auto;aspect-ratio:1.586;border-radius:18px;padding:24px 26px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;color:#fff;background:linear-gradient(135deg,#3b5587 0%,#22386a 60%,#1a2c55 100%);box-shadow:0 30px 50px -30px rgba(34,56,106,.8);position:relative;overflow:hidden}
-.bank::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.22) 45%,transparent 60%);background-size:250% 100%;animation:shine 6s linear infinite}
-@keyframes shine{to{background-position:-250% 0}}
-.bank .top{display:flex;justify-content:space-between;align-items:center}
-.chip{width:44px;height:32px;border-radius:6px;background:linear-gradient(135deg,#f1e2bd,#c2a167)}
-.bank .mono{font:400 32px/1 var(--script)}
-.bank .no{font:600 clamp(19px,5.2vw,25px)/1 Manrope,sans-serif;letter-spacing:.1em;font-variant-numeric:tabular-nums}
-.bank .own{display:flex;justify-content:space-between;font:12px Manrope,sans-serif;letter-spacing:.1em;opacity:.85}
-#copyBtn{margin-top:26px}
-</style>
-<section id="toyona">
-  <div class="wrap">
-    <div class="rv"><h2>To'yona</h2><span class="sub">Ixtiyoriy</span><svg class="orn" data-orn></svg></div>
-    <p class="t rv">Eng qimmatli sovg'a — sizning tashrifingiz va duolaringiz. To'yonani karta orqali yubormoqchi bo'lsangiz:</p>
-    <div class="bank rv"><div class="top"><div class="chip"></div><div class="mono">E&amp;M</div></div><div class="no" id="cardNo"></div><div class="own"><span id="cardOwner"></span><span id="cardBank"></span></div></div>
-    <button class="btn" id="copyBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>Raqamdan nusxa olish</button>
-    <p class="msg" id="copyMsg" aria-live="polite"></p>
-    <p class="note" id="cardSample"></p>
-  </div>
-</section>
 </main>
 
 <!-- ============ YAKUN ============ -->
@@ -373,7 +349,6 @@ const CFG = {
   lat: 37.28446, lng: 67.458676,
   telegram: "https://t.me/+4TGLRob700w5MDcy",
   bot: "elbek_maftuna_toy_bot",
-  card: "4023 0605 1787 0522", cardOwner: "ELBEK ESHPO'LATOV", cardBank: "HUMO",
   music: "music.mp3",
   gallery: [["img2/chateau.jpg","Qasr bog'i"],["img2/table.jpg","Bayram dasturxoni"],["img2/cake.jpg","To'y torti"],["img2/bouquet.jpg","Kelin guldastasi"],["img2/rings.jpg","Nikoh uzuklari"],["img2/gate.jpg","Bog' darvozasi"]],
   api: "https://script.google.com/macros/s/AKfycbzez9EnCXkyYKhlsVwvgqoor6r0ZRdhrYz6EigcF_iXYn7vSiUsjFkf6nm07_ADY9_b/exec"
@@ -470,17 +445,6 @@ $('mapG').href = `https://www.google.com/maps/search/?api=1&query=${CFG.lat},${C
 /* telegram */
 $('tgBtn').href = CFG.telegram;
 if (CFG.bot){ $('botAlt').hidden = false; $('botLink').href = 'https://t.me/' + CFG.bot; $('botLink').textContent = '@' + CFG.bot; }
-
-/* to'yona */
-$('cardNo').textContent = CFG.card || '8600 1234 5678 9012';
-$('cardOwner').textContent = (CFG.cardOwner || 'KARTA EGASI').toUpperCase();
-$('cardBank').textContent = CFG.cardBank || 'UZCARD';
-if (!CFG.card) $('cardSample').textContent = 'Namuna raqam — haqiqiy karta raqami qo\'shiladi';
-$('copyBtn').addEventListener('click', async () => {
-  const v = $('cardNo').textContent.replace(/\s/g,'');
-  try { await navigator.clipboard.writeText(v); $('copyMsg').textContent = 'Nusxa olindi ✓'; }
-  catch { const r = document.createRange(); r.selectNodeContents($('cardNo')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); $('copyMsg').textContent = 'Raqam belgilandi — nusxa oling'; }
-});
 
 /* javob va tilaklar */
 const demo = !CFG.api;
