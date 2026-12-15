@@ -124,7 +124,7 @@ function tg_(method, payload) {
   UrlFetchApp.fetch(api_(method), { method: 'post', muteHttpExceptions: true, payload: payload });
 }
 function sheet_(name) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = SpreadsheetApp.openById('1KuVI51dI8wAkmXNFUsVh90DNpXBKg8EgrSTw-PCHjPk');
   let sh = ss.getSheetByName(name);
   if (!sh) {
     sh = ss.insertSheet(name);
