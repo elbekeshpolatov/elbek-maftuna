@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Elbek & Maftuna — to'y taklifnomasi</title>
-<meta name="claude:search" content="Elbek va Maftunaning nikoh to'yiga nafis onlayn taklifnoma. Mehmon gullar bilan o'ralgan darvozadan qasr bog'iga kiradi, so'ng sana, taymer, kalendar, galereya, xarita, kelish javobi, tilaklar va to'yona bo'limlarini ko'radi. Oq fonda zangori-oq akvarel illyustratsiyalar: qasr, sarv daraxtlari, gortenziya va atirgullar.">
+<meta name="claude:search" content="Elbek va Maftunaning nikoh to'yiga nafis onlayn taklifnoma. Mehmon gullar bilan o'ralgan darvozadan qasr bog'iga kiradi, so'ng sana, taymer, kalendar, xarita, kelish javobi va tilaklar bo'limlarini ko'radi. Oq fonda zangori-oq akvarel illyustratsiyalar: qasr, sarv daraxtlari, gortenziya va atirgullar.">
 <meta name="description" content="Elbek & Maftuna nikoh to'yi — 2 yanvar 2027, O'zbekiston to'yxonasi, Termiz tumani">
 <meta property="og:title" content="Elbek & Maftuna — to'yimizga marhamat">
 <meta property="og:description" content="2 yanvar 2027 · soat 17:00 · O'zbekiston to'yxonasi">
@@ -144,7 +144,7 @@ section{position:relative;padding:clamp(64px,10vw,120px) 20px;overflow:hidden}
 </style>
 <section id="duo">
   <img class="wc rv" src="img2/rings.jpg" alt="Uzuklar va muhrli konvert">
-  <blockquote class="rv">«Mehr bilan boshlangan yo'l umrbod baxtga yetaklasin. Bir yostiqqa bosh qo'yib, qo'sha qarisinlar.»</blockquote>
+  <blockquote class="rv">«Ikki qalbni bog'lagan mehr umrbod so'nmasin, xonadoningiz baxt, totuvlik va farovonlikka to'lsin.»</blockquote>
 </section>
 
 <!-- ============ TAYMER + KALENDAR ============ -->
@@ -189,25 +189,6 @@ section{position:relative;padding:clamp(64px,10vw,120px) 20px;overflow:hidden}
       </div>
     </div>
   </div>
-</section>
-
-<!-- ============ GALEREYA ============ -->
-<style>
-#galereya{padding-inline:0}
-.track{display:flex;gap:clamp(16px,2.4vw,28px);overflow-x:auto;scroll-snap-type:x mandatory;padding:10px max(20px,calc((100vw - 1080px)/2)) 26px;scrollbar-width:none}
-.track::-webkit-scrollbar{display:none}
-.ph{flex:0 0 clamp(240px,30vw,330px);margin:0;scroll-snap-align:center;aspect-ratio:3/4.2;border-radius:200px 200px 10px 10px;background:#fff;border:1px solid var(--line);position:relative;overflow:hidden;display:grid;place-items:center;box-shadow:0 20px 40px -30px rgba(34,56,106,.45);background:var(--bg);transition:transform .6s cubic-bezier(.2,.7,.2,1)}
-.ph:hover{transform:translateY(-6px)}
-.ph::after{content:"";position:absolute;inset:8px;border-radius:192px 192px 6px 6px;border:1px solid var(--line);pointer-events:none}
-.ph img{width:100%;height:100%;object-fit:contain;padding:14% 6% 16%}
-.ph figcaption{position:absolute;bottom:20px;left:0;right:0;text-align:center;font:600 12px/1 var(--caps);letter-spacing:.2em;color:var(--navy)}
-.gnav{display:flex;justify-content:center;gap:12px}
-.gnav .btn{width:48px;padding:0;font-size:20px}
-</style>
-<section id="galereya">
-  <div class="wrap rv" style="padding:0 20px"><h2>Galereya</h2><span class="sub">Bayram ruhi</span><svg class="orn" data-orn></svg></div>
-  <div class="track rv" id="track"></div>
-  <div class="gnav"><button class="btn" id="gPrev" aria-label="Oldingi">‹</button><button class="btn" id="gNext" aria-label="Keyingi">›</button></div>
 </section>
 
 <!-- ============ MANZIL ============ -->
@@ -436,12 +417,6 @@ const first = (new Date(y, m, 1).getDay() + 6) % 7, n = new Date(y, m+1, 0).getD
 $('wd').innerHTML = ['Du','Se','Ch','Pa','Ju','Sh','Ya'].map(w => `<span>${w}</span>`).join('');
 const HEART = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z"/></svg>';
 $('cal').innerHTML = '<div></div>'.repeat(first) + Array.from({length:n}, (_, i) => i+1 === day ? `<div class="d on">${HEART}<span>${i+1}</span></div>` : `<div class="d">${i+1}</div>`).join('');
-
-/* galereya */
-const track = $('track');
-track.innerHTML = CFG.gallery.map(([src, t]) => `<figure class="ph"><img class="wc" src="${src}" alt="${t}" loading="lazy"><figcaption>${t}</figcaption></figure>`).join('');
-const step = d => { const c = track.querySelector('.ph'); track.scrollBy({left: d*(c ? c.offsetWidth + 24 : 300), behavior:'smooth'}); };
-$('gPrev').addEventListener('click', () => step(-1)); $('gNext').addEventListener('click', () => step(1));
 
 /* manzil */
 $('venue').textContent = CFG.venue; $('addr').textContent = CFG.address;
