@@ -67,6 +67,9 @@ section{position:relative;padding:clamp(64px,10vw,120px) 20px;overflow:hidden}
 #intro .t h1 i{font:italic 500 .5em var(--serif);color:var(--blue)}
 #gateBox{position:relative;align-self:center;height:min(62vh,120vw);aspect-ratio:2/3;transition:transform 2.2s cubic-bezier(.6,0,.25,1),filter 2.2s}
 #gateBox img{width:100%;height:100%;object-fit:contain}
+#gateBox img.couple{position:absolute;width:auto;height:54%;right:-30%;bottom:1%;z-index:1;animation:coupleIn 1.6s cubic-bezier(.2,.7,.2,1) both .3s}
+@keyframes coupleIn{from{opacity:0;transform:translateX(24px)}}
+@media (max-width:520px){#gateBox img.couple{height:44%;right:-6%}}
 #gateBox::after{content:"";position:absolute;left:38%;right:38%;top:34%;bottom:20%;border-radius:40% 40% 8px 8px;background:radial-gradient(closest-side,#fffdf5,rgba(255,253,245,0));opacity:0;transition:opacity 1.6s}
 #intro.go #gateBox{transform:scale(6);filter:blur(2px)}
 #intro.go #gateBox::after{opacity:1}
@@ -79,7 +82,7 @@ section{position:relative;padding:clamp(64px,10vw,120px) 20px;overflow:hidden}
 </style>
 <div id="intro" role="dialog" aria-label="Taklifnomaga kirish">
   <div class="t"><p>Nikoh to'yiga taklifnoma</p><h1>Elbek <i>&amp;</i> Maftuna</h1></div>
-  <div id="gateBox"><img class="wc" src="img2/gate.jpg" alt="Gullar bilan o'ralgan qasr darvozasi"></div>
+  <div id="gateBox"><img class="wc" src="img2/gate.jpg" alt="Gullar bilan o'ralgan qasr darvozasi"><img class="couple" src="img2/couple.webp" alt="Kelin va kuyov"></div>
   <div class="bt"><button class="btn solid" id="enterBtn">Darvozadan kirish</button><small>Musiqa bilan ochiladi</small></div>
 </div>
 
@@ -114,6 +117,9 @@ section{position:relative;padding:clamp(64px,10vw,120px) 20px;overflow:hidden}
 .yr{font:500 26px/1 var(--serif);color:var(--navy);margin:8px 0 0}
 .time{font:500 34px/1 var(--serif);color:var(--navy);margin:22px 0 0}
 .host{margin:40px auto 0;font:15px/1.5 Manrope,sans-serif;color:var(--soft)}
+.place2{margin:26px auto 0;font:15px/1.5 Manrope,sans-serif;color:var(--soft)}
+.place2 b{display:block;font:600 clamp(18px,2.4vw,22px)/1.3 var(--caps);letter-spacing:.06em;color:var(--navy);margin-top:6px}
+.place2 span{display:block;font:500 18px/1.4 var(--serif);color:var(--soft);margin-top:2px}
 .host b{display:block;font:600 clamp(18px,2.4vw,22px)/1.3 var(--caps);letter-spacing:.06em;color:var(--navy);margin-top:6px}
 </style>
 <section id="tantana">
@@ -121,11 +127,12 @@ section{position:relative;padding:clamp(64px,10vw,120px) 20px;overflow:hidden}
   <img class="branch wc r" src="img2/branch.jpg" alt="" style="top:0;right:0">
   <div class="wrap">
     <div class="rv"><h2>To'y tantanasi haqida</h2><span class="sub">Hurmatli mehmonimiz</span><svg class="orn" data-orn></svg></div>
-    <p class="lead rv">Hayotimizdagi eng quvonchli kun — farzandlarimiz <em>Elbek</em> va <em>Maftuna</em>ning nikoh to'yi munosabati bilan sizni tantanali oqshomimizga lutfan taklif etamiz.</p>
+    <p class="lead rv">Hayotimizdagi eng quvonchli kun — farzandlarimiz <em>Elbekjon</em> va <em>Maftunaxon</em>ning nikoh to'yi munosabati bilan sizni tantanali oqshomimizga lutfan taklif etamiz.</p>
     <div class="dateLine rv"><span>SHANBA</span><b>02</b><span>YANVAR</span></div>
     <p class="yr rv">2027</p>
     <p class="time rv" id="timeTxt"></p>
     <p class="host rv">Hurmat bilan<b>Ergashov Xo'jageldi aka xonadoni</b></p>
+    <p class="place2 rv">Manzil<b>O'zbekiston to'yxonasi</b><span>Surxondaryo viloyati, Termiz tumani</span></p>
   </div>
 </section>
 
@@ -341,8 +348,8 @@ body>footer p{margin:8px 0 0;font:600 14px/1.5 var(--caps);letter-spacing:.12em;
    SOZLAMALAR — barcha ma'lumotlar shu yerda o'zgartiriladi
    ========================================================= */
 const CFG = {
-  date: "2027-01-02T18:00:00+05:00",
-  time: "18:00",
+  date: "2027-01-02T17:00:00+05:00",
+  time: "17:00",
   venue: "O'zbekiston to'yxonasi",
   address: "Surxondaryo viloyati, Termiz tumani",
   yandexOrg: "52662107650",
