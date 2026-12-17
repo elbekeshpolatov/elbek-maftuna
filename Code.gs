@@ -29,6 +29,10 @@ function doPost(e) {
   const lock = LockService.getScriptLock();
   lock.tryLock(10000);
   try {
+    if (d.type === 'visit') {
+      sheet_('Tashriflar').appendRow([new Date(), clean_(d.vid, 40), d.dev === 'mobile' ? 'telefon' : 'kompyuter']);
+      return json_({ ok: true });
+    }
     const name = clean_(d.name, 40);
     if (name.length < 2) return json_({ ok: false, error: 'name' });
     if (d.type === 'rsvp') {
@@ -63,6 +67,10 @@ function handleTelegram_(u) {
   const name = clean_([m.from.first_name, m.from.last_name].filter(Boolean).join(' '), 40) || 'Mehmon';
   const group = PROPS.getProperty('GROUP_CHAT_ID');
 
+  if (m.text && /^\/stat/.test(m.text)) {
+    if (String(m.chat.id) === String(PROPS.getProperty('OWNER_CHAT_ID'))) tg_('sendMessage', { chat_id: m.chat.id, text: statsText_() });
+    return;
+  }
   if (m.text && /^\/start/.test(m.text)) {
     tg_('sendMessage', { chat_id: m.chat.id, text:
       "Assalomu alaykum! 🤍\n\n<b>Elbek &amp; Maftuna</b> nikoh to'yi botiga xush kelibsiz.\n\n" +
@@ -132,7 +140,7 @@ function sheet_(name) {
   let sh = ss.getSheetByName(name);
   if (!sh) {
     sh = ss.insertSheet(name);
-    sh.appendRow(name === 'Tilaklar' ? ['Vaqt', 'Ism', 'Tilak', "Ko'rinsin", 'Qayerdan'] : ['Vaqt', 'Ism', 'Javob', 'Qayerdan']);
+    sh.appendRow(name === 'Tilaklar' ? ['Vaqt', 'Ism', 'Tilak', "Ko'rinsin", 'Qayerdan'] : name === 'Tashriflar' ? ['Vaqt', 'Mehmon ID', 'Qurilma'] : ['Vaqt', 'Ism', 'Javob', 'Qayerdan']);
     sh.setFrozenRows(1);
     sh.getRange('1:1').setFontWeight('bold');
   }
@@ -143,3 +151,52 @@ function esc_(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
 function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 
 function whInfo() { Logger.log(UrlFetchApp.fetch(api_('getWebhookInfo'), { muteHttpExceptions: true }).getContentText().replace(/bot\d+:[^/]+/,'bot…')); }
+
+/* ---------------- statistika (faqat egasi uchun) ---------------- */
+function stats_() {
+  const rows = n => { const sh = sheet_(n); return sh.getLastRow() > 1 ? sh.getRange(2, 1, sh.getLastRow() - 1, sh.getLastColumn()).getValues() : []; };
+  const v = rows('Tashriflar'), j = rows('Javoblar'), t = rows('Tilaklar');
+  const day = new Date(); day.setHours(0, 0, 0, 0);
+  const uniq = new Set(v.map(r => r[1]));
+  const today = v.filter(r => new Date(r[0]) >= day);
+  const last = {}; j.forEach(r => { last[String(r[1]).trim().toLowerCase()] = r[2]; });
+  const ans = Object.values(last);
+  return { views: v.length, visitors: uniq.size, todayViews: today.length, todayVisitors: new Set(today.map(r => r[1])).size,
+           phone: v.filter(r => r[2] === 'telefon').length, yes: ans.filter(a => a === 'Keladi').length,
+           no: ans.filter(a => a === 'Kela olmaydi').length, wishes: t.length };
+}
+function statsText_() {
+  const s = stats_();
+  return '📊 <b>Taklifnoma statistikasi</b>\n\n' +
+    '👀 Jami ochilgan: <b>' + s.views + '</b> marta\n' +
+    '👤 Necha kishi ko\'rgan: <b>' + s.visitors + '</b>\n' +
+    '📅 Bugun: ' + s.todayViews + ' marta, ' + s.todayVisitors + ' kishi\n' +
+    '📱 Telefondan: ' + s.phone + ' marta\n\n' +
+    '✅ Keladi: <b>' + s.yes + '</b>\n' +
+    '❌ Kela olmaydi: <b>' + s.no + '</b>\n' +
+    '💌 Tilaklar: <b>' + s.wishes + '</b>';
+}
+/** Bir marta ishga tushiriladi: Statistika varag'i, egasi ID si, sinov qatorini o'chirish */
+function setupStats() {
+  PROPS.setProperty('OWNER_CHAT_ID', '5532914144');
+  sheet_('Tashriflar');
+  const ss = SpreadsheetApp.openById('1KuVI51dI8wAkmXNFUsVh90DNpXBKg8EgrSTw-PCHjPk');
+  const j = sheet_('Javoblar');
+  for (let r = j.getLastRow(); r >= 2; r--) if (j.getRange(r, 2).getValue() === 'Sinov (Claude)') j.deleteRow(r);
+  let st = ss.getSheetByName('Statistika');
+  if (!st) st = ss.insertSheet('Statistika', 0);
+  st.clear();
+  st.getRange(1, 1, 9, 2).setValues([
+    ['Ko\'rsatkich', 'Qiymat'],
+    ['Jami ochilgan (marta)', '=MAX(COUNTA(Tashriflar!A2:A),0)'],
+    ['Necha kishi ko\'rgan', '=IFERROR(COUNTUNIQUE(Tashriflar!B2:B),0)'],
+    ['Bugun ochilgan', '=COUNTIF(Tashriflar!A2:A,">="&TODAY())'],
+    ['Telefondan ochilgan', '=COUNTIF(Tashriflar!C2:C,"telefon")'],
+    ['Keladi (javoblar)', '=COUNTIF(Javoblar!C2:C,"Keladi")'],
+    ['Kela olmaydi (javoblar)', '=COUNTIF(Javoblar!C2:C,"Kela olmaydi")'],
+    ['Tilaklar', '=COUNTA(Tilaklar!B2:B)'],
+    ['Yangilangan', '=NOW()']
+  ]);
+  st.getRange('A1:B1').setFontWeight('bold'); st.setColumnWidth(1, 240); st.setFrozenRows(1);
+  Logger.log(statsText_());
+}

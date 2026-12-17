@@ -504,6 +504,12 @@ $('form').addEventListener('submit', async e => {
 });
 load();
 if (!demo) setInterval(load, 25000);
+/* tashrif hisobi (anonim) */
+if (!demo){
+  let vid = st.get('toy_vid');
+  if (!vid){ vid = Math.random().toString(36).slice(2, 10) + Date.now().toString(36); st.set('toy_vid', vid); }
+  fetch(CFG.api, {method:'POST', body: JSON.stringify({type:'visit', vid, dev: matchMedia('(max-width:700px)').matches ? 'mobile' : 'desktop'})}).catch(() => {});
+}
 }
 </script>
 </body>
